@@ -1,0 +1,3 @@
+swagger-ui-dist 5.35.0
+Source: https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.35.0.tgz
+Archive SHA256: 1b8e891893404ea4c3558b6a87e2a3e494e7eedba41168c2ece5800a391a6ea6

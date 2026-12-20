@@ -1,0 +1,12 @@
+data/
+.git/
+.idea/
+.vscode/
+.DS_Store
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.db-journal
+*.sqlite
+*.sqlite3

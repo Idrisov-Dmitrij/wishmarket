@@ -1,0 +1,6 @@
+**/data
+**/*.db*
+**/*.log
+.git
+api_gateway
+scripts

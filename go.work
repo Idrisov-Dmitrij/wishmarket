@@ -1,0 +1,8 @@
+go 1.27.1
+
+use (
+	./api_gateway
+	./messaging
+	./orders_service
+	./payments_service
+)

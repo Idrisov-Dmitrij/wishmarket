@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ВышМаркет — покупки</title>
+    <link rel="stylesheet" href="/web/styles.css" />
+    <script src="/web/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><span class="logo">В<span>↗</span></span
+          >ВышМаркет</a
+        >
+        <a href="/swagger/">Swagger API ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">Цифровой кампус</div>
+          <h1>Мои покупки<span>.</span></h1>
+        </div>
+        <form id="switch">
+          <label
+            >ID пользователя<input
+              id="user"
+              required
+              maxlength="128"
+              pattern="[a-zA-Z0-9._@\-]+"
+              title="Латинские буквы, цифры и знаки . _ @ -"
+              value="student-42"
+          /></label>
+          <button>Перейти</button>
+        </form>
+      </section>
+      <div class="grid">
+        <section class="wallet">
+          <svg viewBox="0 0 220 210" aria-hidden="true">
+            <g transform="rotate(13 121 111)">
+              <path d="M44 73h138l16 111H25z" fill="#8ad1a5" />
+              <path d="m182 73-15 111h31z" fill="#4ba278" />
+              <path
+                d="M80 84V55a31 31 0 0 1 62 0v29"
+                fill="none"
+                stroke="#d9f9c0"
+                stroke-width="9"
+                stroke-linecap="round"
+              />
+              <path
+                d="M99 98v64m-28-48 56 32m0-32-56 32"
+                stroke="#184e3c"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+            </g>
+            <path
+              d="M38 9q0 25 22 25-22 0-22 25 0-25-22-25 22 0 22-25M196 23q0 18 16 18-16 0-16 18 0-18-16-18 16 0 16-18"
+              fill="#effeb7"
+            />
+          </svg>
+          <h2>Мой счёт</h2>
+          <div id="owner"></div>
+          <strong id="balance">Загрузка…</strong>
+          <button id="create" hidden>Открыть счёт</button>
+          <form id="topup" hidden>
+            <label
+              >Сумма, ₽<input
+                name="amount"
+                inputmode="decimal"
+                placeholder="1 000"
+                required
+            /></label>
+            <button>Пополнить</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Новый заказ</h2>
+          <form id="order">
+            <label
+              >Описание<input
+                name="description"
+                required
+                maxlength="500"
+                placeholder="Термокружка"
+            /></label>
+            <label
+              >Стоимость, ₽<input
+                name="amount"
+                inputmode="decimal"
+                required
+                placeholder="450,00"
+            /></label>
+            <button>Оформить заказ <span>→</span></button>
+          </form>
+        </section>
+      </div>
+      <p id="message" role="status"></p>
+      <section class="panel">
+        <div class="history">
+          <h2>История заказов</h2>
+          <button id="refresh">↻ Обновить</button>
+        </div>
+        <div id="orders" aria-live="polite"></div>
+      </section>
+      <dialog id="details">
+        <form method="dialog"><button aria-label="Закрыть">×</button></form>
+        <h2>Статус заказа</h2>
+        <div id="info"></div>
+      </dialog>
+    </main>
+  </body>
+</html>

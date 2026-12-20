@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: ВышМаркет
+  version: 1.0.0
+  description: |
+    Укажите одинаковый X-User-ID во всех запросах. Суммы задаются целым числом копеек.
+    Создайте счёт, пополните его и оформите заказ. Скопируйте id из ответа в запрос статуса.
+    Оплата выполняется асинхронно. Повторите запрос статуса, пока заказ имеет статус NEW.
+servers:
+  - url: /
+tags:
+  - name: Счёт
+  - name: Заказы
+  - name: Диагностика
+paths:
+  /api/v1/accounts:
+    post:
+      tags: [Счёт]
+      summary: Создать единственный счёт пользователя
+      operationId: createAccount
+      parameters:
+        - $ref: "#/components/parameters/User"
+      responses:
+        "201":
+          $ref: "#/components/responses/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/Failure"
+  /api/v1/accounts/top-up:
+    post:
+      tags: [Счёт]
+      summary: Пополнить счёт
+      operationId: topUp
+      parameters:
+        - $ref: "#/components/parameters/User"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [amount]
+              properties:
+                amount:
+                  $ref: "#/components/schemas/Amount"
+            example: { amount: 100000 }
+      responses:
+        "200":
+          $ref: "#/components/responses/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/Missing"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/Failure"
+  /api/v1/accounts/balance:
+    get:
+      tags: [Счёт]
+      summary: Посмотреть баланс
+      operationId: getBalance
+      parameters:
+        - $ref: "#/components/parameters/User"
+      responses:
+        "200":
+          $ref: "#/components/responses/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/Missing"
+        default:
+          $ref: "#/components/responses/Failure"
+  /api/v1/orders:
+    post:
+      tags: [Заказы]
+      summary: Создать заказ и запустить оплату
+      operationId: createOrder
+      parameters:
+        - $ref: "#/components/parameters/User"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [amount, description]
+              properties:
+                amount:
+                  $ref: "#/components/schemas/Amount"
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+            examples:
+              mug:
+                summary: Термокружка за 450 ₽
+                value: { amount: 45000, description: Термокружка }
+              hoodie:
+                summary: Пример отказа при балансе менее 3500 ₽
+                value: { amount: 350000, description: Худи }
+      responses:
+        "201":
+          description: Заказ создан со статусом NEW
+          headers:
+            Location:
+              schema: { type: string }
+              description: Путь для получения статуса
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        default:
+          $ref: "#/components/responses/Failure"
+    get:
+      tags: [Заказы]
+      summary: Получить свои заказы от новых к старым
+      operationId: listOrders
+      parameters:
+        - $ref: "#/components/parameters/User"
+      responses:
+        "200":
+          description: Список заказов, возможно пустой
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        default:
+          $ref: "#/components/responses/Failure"
+  /api/v1/orders/{id}:
+    get:
+      tags: [Заказы]
+      summary: Проверить статус заказа
+      operationId: getOrder
+      parameters:
+        - $ref: "#/components/parameters/User"
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор из ответа на создание заказа
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Заказ и результат оплаты
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/Missing"
+        default:
+          $ref: "#/components/responses/Failure"
+  /health:
+    get:
+      tags: [Диагностика]
+      summary: Проверить доступность Gateway
+      operationId: health
+      responses:
+        "200":
+          description: Gateway отвечает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+components:
+  parameters:
+    User:
+      name: X-User-ID
+      in: header
+      required: true
+      description: Тестовый идентификатор пользователя
+      schema:
+        { type: string, minLength: 1, maxLength: 128, default: student-42 }
+  schemas:
+    Amount:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Сумма в копейках
+      example: 45000
+    Account:
+      type: object
+      required: [user_id, balance]
+      properties:
+        user_id: { type: string, example: student-42 }
+        balance:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Остаток в копейках
+          example: 55000
+    Order:
+      type: object
+      required: [id, user_id, amount, description, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, example: student-42 }
+        amount:
+          $ref: "#/components/schemas/Amount"
+        description: { type: string, example: Термокружка }
+        status: { type: string, enum: [NEW, FINISHED, CANCELLED] }
+        reason:
+          type: string
+          description: Только для CANCELLED
+          enum: [ACCOUNT_NOT_FOUND, INSUFFICIENT_FUNDS]
+        created_at: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+  responses:
+    Account:
+      description: Состояние счёта
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Account"
+    BadRequest:
+      description: Некорректный X-User-ID, JSON, сумма или описание
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Missing:
+      description: Счёт или заказ пользователя не найден
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Счёт уже существует или превышен предел баланса
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Failure:
+      description: Ошибка сервиса (500) или недоступность сервиса (502)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
